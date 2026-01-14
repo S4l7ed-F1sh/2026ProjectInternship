@@ -1,0 +1,43 @@
+package org.example.dto.notification;
+
+import lombok.Getter;
+import lombok.Setter;
+import org.example.dto.message.MessageDTO;
+
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
+
+@Getter @Setter
+public class PushMessage {
+    private String type;           // MESSAGE/FRIEND_REQUEST/CHAT_INVITE
+    private String id;             // 消息ID
+    private String title;          // 推送标题
+    private String content;        // 推送内容
+    private Map<String, Object> data; // 附加数据
+    private LocalDateTime timestamp;
+    private int badgeCount;        // 角标数量
+
+    // target user
+    private String targetUserId;
+    private String targetDeviceId; // 指定设备
+
+    // push settings
+    private boolean silent;        // 是否静默
+    private int priority;          // 优先级
+    private int ttl;               // 过期时间（秒）
+
+    // constructor
+    public static PushMessage messageNotification(MessageDTO message) {
+        PushMessage push = new PushMessage();
+        push.setType("MESSAGE");
+        push.setId(message.getMessageId());
+        push.setTitle(message.getSenderName());
+        push.setContent(message.getContent());
+        push.setTimestamp(message.getTimestamp());
+        push.setData(new HashMap<>());
+        push.getData().put("message", message);
+        push.getData().put("chatId", message.getChatId());
+        return push;
+    }
+}
