@@ -17,20 +17,15 @@ public class Friendship {
     private final LocalDateTime createdAt;
     @Setter
     private String alias;
+    @Setter
+    private boolean isStarred;
+    @Setter
+    private boolean isMuted;
 
     public enum FriendshipStatus {
         PENDING,
         ACCEPTED,
         BLOCKED,
         DELETED,
-    }
-
-    public Friendship(String id, String userId, String friendId, FriendshipStatus status, LocalDateTime createdAt, String alias) {
-        this.id = id;
-        this.userId = userId;
-        this.friendId = friendId;
-        this.status = status;
-        this.createdAt = createdAt;
-        this.alias = alias;
     }
 }

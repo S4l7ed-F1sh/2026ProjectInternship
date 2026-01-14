@@ -20,9 +20,8 @@ public class MessageDTO {
     private LocalDateTime timestamp;
     private Message.MessageStatus status;
     private String parentId;
-    private MessageDTO parentMessage; // 引用的父消息
+    private MessageReferenceDTO parentMessage; // 引用的父消息
     private Map<String, Object> metadata;      // 扩展元数据
-    private List<MessageReactionDTO> reactions;       // 消息反应
     private List<ReadReceiptDTO> readReceipts; // 已读回执
 
     public static MessageDTO fromMessage(Message message) {

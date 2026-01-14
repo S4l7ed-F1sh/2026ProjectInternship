@@ -20,6 +20,10 @@ public class ErrorResponse {
     private LocalDateTime timestamp;
     private Map<String, Object> details;
 
+    public ErrorResponse() {
+        this.timestamp = LocalDateTime.now();
+    }
+
     public ErrorResponse(HttpServletRequest request, HttpStatus status, String error, String message) {
         this.requestId = (String) request.getAttribute("requestId");
         this.path = request.getRequestURI();

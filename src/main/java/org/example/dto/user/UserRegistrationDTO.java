@@ -1,10 +1,14 @@
 package org.example.dto.user;
 
+import lombok.Getter;
+import lombok.Setter;
+
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.Pattern;
 import javax.validation.constraints.Size;
 
+@Getter @Setter
 public class UserRegistrationDTO {
     @NotBlank(message = "UserRegistrationDTO: must have a username!")
     @Size(min = 3, max = 50, message = "UserRegistrationDTO: wrong username length!")
@@ -20,7 +24,15 @@ public class UserRegistrationDTO {
     @Size(min = 6, max = 100, message = "UserRegistrationDTO: wrog password length!")
     private String password;
 
+    @NotBlank(message = "PasswordUpdateDTO: must have a confirm password!")
+    private String confirmPassword;
+
     private String avatar;
 
     private String verificationCode;
+
+    // verification method
+    public boolean isPasswordMatch() {
+        return password != null && password.equals(confirmPassword);
+    }
 }

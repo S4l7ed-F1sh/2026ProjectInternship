@@ -1,15 +1,39 @@
 package org.example.service;
 
 import org.example.domain.Chat;
-import org.example.dto.chat.GroupChatCreateDTO;
+import org.example.dto.chat.*;
 
 import java.util.List;
 
 public interface ChatService {
-    Chat createPrivateChat(String user1Id, String user2Id);
-    Chat createGroupChat(String creatorId, GroupChatCreateDTO dto);
-    void addToChat(String chatId, String userId, String operatorId);
-    void removeFromChat(String chatId, String userId, String operatorId);
-    void updateChatSettings(String chatId, Chat.ChatSettings settings, String operatorId);
+    // create chat
+    Chat createPrivateChat(PrivateChatCreateDTO dto);
+    Chat createGroupChat(GroupChatCreateDTO dto);
+
+    // get user chats
     List<Chat> getUserChats(String userId);
+
+    // get chat by id
+    Chat getChatById(String chatId);
+
+    // update chat
+    Chat updateChat(ChatUpdateDTO dto);
+
+    // add/remove member
+    void addToChat(ChatMemberUpdateDTO dto);
+    void removeFromChat(ChatMemberUpdateDTO dto);
+
+    // update member
+    void updateMember(ChatMemberUpdateDTO dto);
+
+    // get member list
+    List<ChatMemberDTO> getChatMembers(String chatId);
+
+    // disband chat
+    void disbandChat(String chatId, String operatorId);
+
+    // update chat settings
+    void updateChatSettings(ChatSettingUpdateDTO dto);
+
+    boolean isMember(String ChatId, String userId);
 }

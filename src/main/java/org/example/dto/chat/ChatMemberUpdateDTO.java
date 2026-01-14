@@ -25,4 +25,6 @@ public class ChatMemberUpdateDTO {
     private ChatMemberDTO.ChatMemberStatus status;
     private LocalDateTime muteUntil;
     private String reason; // reason (if the member is kicked, etc.)
+
+    public ChatMemberUpdateDTO() {}
 }

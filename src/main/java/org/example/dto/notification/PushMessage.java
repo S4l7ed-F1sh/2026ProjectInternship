@@ -27,6 +27,18 @@ public class PushMessage {
     private int priority;          // 优先级
     private int ttl;               // 过期时间（秒）
 
+    // 静态工厂方法
+    public static PushMessage connectionSuccess(String userId) {
+        PushMessage message = new PushMessage();
+        message.setType("CONNECTION_SUCCESS");
+        message.setTitle("Connection Success");
+        message.setContent("WebSocket connection success");
+        message.setTimestamp(LocalDateTime.now());
+        message.setData(new HashMap<>());
+        message.getData().put("userId", userId);
+        return message;
+    }
+
     // constructor
     public static PushMessage messageNotification(MessageDTO message) {
         PushMessage push = new PushMessage();

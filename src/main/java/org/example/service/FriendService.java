@@ -1,16 +1,43 @@
 package org.example.service;
 
 import org.example.domain.Friendship;
-import org.example.domain.User;
+import org.example.dto.friend.FriendQueryDTO;
+import org.example.dto.friend.FriendRequestDTO;
+import org.example.dto.friend.FriendUpdateDTO;
 
 import java.util.List;
 
 public interface FriendService {
-    Friendship sendFriendRequest(String senderId, String receiverId);
-    void acceptFriendRequest(String friendshipId);
-    void rejectFriendRequest(String friendshipId);
-    void blockUser(String userId, String targetId);
+    // send a friend request
+    Friendship sendFriendRequest(FriendRequestDTO dto);
+
+    // get friend request list
+    List<Friendship> getFriendRequests(String userId, Friendship.FriendshipStatus status);
+
+    // accept a friend request
+    Friendship acceptFriendRequest(String friendshipId, String userId);
+    // reject a friend request
+    void rejectFriendRequest(String friendshipId, String userId);
+
+    // get friend list
+    List<Friendship> getFriends(FriendQueryDTO dto);
+
+    // get a friendship
+    Friendship getFriendship(String userId, String friendId);
+
+    // update a friend's state
+    Friendship updateFriend(FriendUpdateDTO dto);
+
+    // delete a friend
+    void deleteFriend(String userId, String friendId);
+
+    // block/unblock friend
+    Friendship blockUser(String userId, String targetId);
     void unblockUser(String userId, String targetId);
-    List<Friendship> getFriendRequests(String userId);
-    List<User> getFriends(String userId);
+
+    // search a friend
+    List<Friendship> searchFriends(String userId, String keyword);
+
+    // check is or not friend
+    boolean isFriend(String userId, String friendId);
 }

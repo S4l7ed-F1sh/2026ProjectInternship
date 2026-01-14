@@ -21,7 +21,7 @@ public class Chat {
     @Getter @Setter
     private String avatar;
     @Getter
-    private final String creatorId;
+    private final String creatorId; // 我决定这个软件没有转让、管理员等功能，不然太麻烦了
     @Getter @Setter
     private LocalDateTime createdAt;
     private Set<String> memberIds;
