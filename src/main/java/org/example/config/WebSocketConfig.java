@@ -1,14 +1,13 @@
 package org.example.config;
 
 import lombok.extern.slf4j.Slf4j;
+import org.example.handler.WebSocketHandler;
 import org.example.interceptor.WebSocketHandshakeInterceptor;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.socket.config.annotation.EnableWebSocket;
 import org.springframework.web.socket.config.annotation.WebSocketConfigurer;
 import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry;
-import org.springframework.web.socket.handler.WebSocketHandlerDecoratorFactory;
 
 @Configuration
 @EnableWebSocket
@@ -27,10 +26,5 @@ public class WebSocketConfig implements WebSocketConfigurer {
                 .setAllowedOrigins("*")
                 .addInterceptors(handshakeInterceptor)
                 .withSockJS();
-    }
-
-    @Bean
-    public WebSocketHandler subProtocolWebSocketHandler() {
-        return new WebSocketHandlerDecoratorFactory();
     }
 }
