@@ -131,6 +131,12 @@
             <version>${mockito.version}</version>
             <scope>test</scope>
         </dependency>
+        <!-- SockJS客户端支持 -->
+        <dependency>
+            <groupId>org.webjars</groupId>
+            <artifactId>sockjs-client</artifactId>
+            <version>1.5.1</version>
+        </dependency>
     </dependencies>
 
     <build>

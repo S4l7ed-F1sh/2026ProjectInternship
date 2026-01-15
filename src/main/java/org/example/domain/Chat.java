@@ -44,7 +44,6 @@ public class Chat {
             this.allowAddMembers = allowAddMembers;
         }
 
-        @With
         public static class Builder {
             private int maximumMembers = 10;
             private int maximumAdmins = 2;
@@ -52,6 +51,11 @@ public class Chat {
             private boolean allowAddMembers = true;
 
             public Builder() { }
+
+            public Builder withMaximumMembers(int maximumMembers) { this.maximumMembers = maximumMembers; return this; }
+            public Builder withMaximumAdmins(int maximumAdmins) { this.maximumAdmins = maximumAdmins; return this; }
+            public Builder withMuteNotifications(boolean muteNotifications) { this.muteNotifications = muteNotifications; return this; }
+            public Builder withAllowAddMembers(boolean allowAddMembers) { this.allowAddMembers = allowAddMembers; return this; }
 
             public ChatSettings build() {
                 return new ChatSettings(maximumMembers, maximumAdmins, muteNotifications, allowAddMembers);

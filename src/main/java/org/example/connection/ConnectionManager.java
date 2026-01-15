@@ -16,4 +16,6 @@ public interface ConnectionManager {
 
     // session management
     ConnectionSession getSession(String userId);
+
+    void updateHeartbeat(String userId);
 }

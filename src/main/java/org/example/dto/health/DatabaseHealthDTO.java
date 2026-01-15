@@ -1,4 +1,4 @@
-package org.example.dto.connection;
+package org.example.dto.health;
 
 import lombok.Getter;
 import lombok.Setter;

@@ -49,10 +49,9 @@ public class MessageSendDTO {
         this.requireReadReceipt = builder.requireReadReceipt;
         this.scheduledTime = LocalDateTime.now();
         this.expireAfterSeconds = builder.expireAfterSeconds;
-        this.metadata = builder.metadata;
+        this.metadata = null;
     }
 
-    @With
     public static class Builder {
         private String senderId;
         private String chatId;
@@ -62,7 +61,15 @@ public class MessageSendDTO {
         private boolean isImportant = false;
         private boolean requireReadReceipt = false;
         private Integer expireAfterSeconds = null;
-        private Map<String, Object> metadata = null;
+
+        public Builder withSenderId( String senderId) { this.senderId = senderId; return this; }
+        public Builder withChatId( String chatId) { this.chatId = chatId; return this; }
+        public Builder withContent( String content) { this.content = content; return this; }
+        public Builder withType( Message.MessageType type ) { this.type = type; return this; }
+        public Builder withParentId( String parentId) { this.parentId = parentId; return this; }
+        public Builder withIsImportant(boolean isImportant) { this.isImportant = isImportant; return this; }
+        public Builder withRequireReadReceipt(boolean requireReadReceipt) { this.requireReadReceipt = requireReadReceipt; return this; }
+        public Builder withExpireAfterSeconds(Integer expireAfterSeconds) { this.expireAfterSeconds = expireAfterSeconds; return this; }
 
         public MessageSendDTO build() {
             return new MessageSendDTO(this);

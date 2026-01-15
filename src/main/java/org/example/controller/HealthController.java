@@ -1,7 +1,7 @@
 package org.example.controller;
 
 import org.example.dto.common.ApiResponse;
-import org.example.dto.connection.DatabaseHealthDTO;
+import org.example.dto.health.DatabaseHealthDTO;
 import org.example.dto.connection.HealthStatusDTO;
 import org.example.dto.health.ExternalServiceHealthDTO;
 import org.example.dto.health.SystemMetricsDTO;
