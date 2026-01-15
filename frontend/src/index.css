@@ -1,0 +1,74 @@
+/* App-wide reset and layout for Ant Design themed UI */
+:root {
+  font-family: "SF Pro Display", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  line-height: 1.6;
+  font-weight: 400;
+  color: #0f172a;
+  background-color: #f5f6fa;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(120% 120% at 10% 20%, #e8f1ff 0%, rgba(232, 241, 255, 0) 45%),
+    radial-gradient(90% 90% at 90% 10%, #ffeeda 0%, rgba(255, 238, 218, 0) 40%),
+    #f5f6fa;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+.ant-layout {
+  background: transparent;
+}
+
+.ant-card {
+  border-radius: 12px;
+}
+
+.ant-menu-inline .ant-menu-item,
+.ant-menu-inline .ant-menu-submenu-title {
+  border-radius: 10px;
+}
+
+.glass-panel {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 20px 70px rgba(15, 23, 42, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+.scroll-shadow {
+  overflow: auto;
+  position: relative;
+}
+
+.scroll-shadow::before,
+.scroll-shadow::after {
+  content: "";
+  position: sticky;
+  display: block;
+  left: 0;
+  right: 0;
+  height: 10px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.scroll-shadow::before {
+  top: 0;
+  background: linear-gradient(#f5f6fa, rgba(245, 246, 250, 0));
+}
+
+.scroll-shadow::after {
+  bottom: 0;
+  background: linear-gradient(rgba(245, 246, 250, 0), #f5f6fa);
+}
