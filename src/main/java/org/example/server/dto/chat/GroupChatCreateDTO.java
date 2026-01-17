@@ -1,0 +1,27 @@
+package org.example.server.dto.chat;
+
+import lombok.Getter;
+import lombok.Setter;
+
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.Size;
+import java.util.Map;
+import java.util.Set;
+
+@Getter @Setter
+public class GroupChatCreateDTO extends ChatCreateDTO {
+    @NotEmpty(message = "GroupChatCreateDTO: member ids can't be empty!")
+    @Size(min = 2, max = 500, message = "GroupChatCreateDTO: illegal member id length (2, 500)!")
+    private Set<String> memberIds;
+
+    private boolean isPublic;
+    private String inviteCode;
+    private String joinPermission;     // ANYONE/INVITE_ONLY/APPROVAL_REQUIRED
+    private Set<String> adminIds;
+    private Map<String, String> tags;
+
+    // verification
+    public boolean hasValidMemberCount() {
+        return memberIds != null && memberIds.size() >= 2 && memberIds.size() <= 500;
+    }
+}
