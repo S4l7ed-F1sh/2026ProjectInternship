@@ -1,4 +1,4 @@
-package org.example.server.service.aliDatabaseImpl;
+package org.example.server.service.implementation;
 
 import org.example.server.domain.User;
 import org.example.server.dto.user.PasswordUpdateDTO;
@@ -8,15 +8,19 @@ import org.example.server.dto.user.UserStatusUpdateDTO;
 import org.example.server.repository.UserRepository;
 import org.example.server.repository.implementation.UserRepositoryAli;
 import org.example.server.service.UserService;
+import org.springframework.context.annotation.Primary;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
+@Service
+@Primary
 public class UserServiceAli implements UserService {
 
     private final UserRepository userRepository;
@@ -37,6 +41,27 @@ public class UserServiceAli implements UserService {
         user.setPhone(dto.getPhone());
         user.setStatus(User.UserStatus.ONLINE);
         return userRepository.save(user);
+    }
+
+    @Override
+    public String authenticate(String identifier, String password) {
+        User user = null;
+        try {
+            user = userRepository.findByUsername(identifier).orElse(null);
+        } catch (Exception e) {
+            // ignore
+        }
+        if (user == null) {
+            try {
+                user = userRepository.findByEmail(identifier).orElse(null);
+            } catch (Exception e) {
+                // ignore
+            }
+        }
+        if (user == null || !user.getPassword().equals(password)) {
+            throw new RuntimeException("Invalid credentials");
+        }
+        return user.getUserId();
     }
 
     @Override

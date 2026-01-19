@@ -1,9 +1,12 @@
 package org.example.server.service.implementation;
 
 import org.example.server.service.AuthService;
+import org.example.server.service.UserService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -14,11 +17,24 @@ public class AuthServiceImpl implements AuthService {
 
     // 简单内存存储 token -> userId（作业项目简化）
     private final Map<String, String> tokenStore = new ConcurrentHashMap<>();
+    private final UserService userService;
 
-    public AuthServiceImpl() {
-        // 初始化一些测试 token
-        tokenStore.put("simple-token", "user123");
-        tokenStore.put("token456", "user456");
+    @Autowired
+    public AuthServiceImpl(UserService userService) {
+        this.userService = userService;
+    }
+
+    @Override
+    public String login(String identifier, String password) {
+        String userId = userService.authenticate(identifier, password);
+        String token = UUID.randomUUID().toString();
+        tokenStore.put(token, userId);
+        return token;
+    }
+
+    @Override
+    public void logout(String token) {
+        tokenStore.remove(token);
     }
 
     @Override

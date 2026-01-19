@@ -18,6 +18,11 @@ public interface UserService {
     User register(UserRegistrationDTO dto);
 
     /**
+     * 用户认证
+     */
+    String authenticate(String identifier, String password);
+
+    /**
      * 根据ID获取用户
      */
     User getUserById(String userId);

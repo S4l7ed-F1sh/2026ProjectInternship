@@ -9,6 +9,16 @@ package org.example.server.service;
 public interface AuthService {
 
     /**
+     * Login and return token.
+     */
+    String login(String identifier, String password);
+
+    /**
+     * Logout by token.
+     */
+    void logout(String token);
+
+    /**
      * Validate token and return userId.
      * Implementations can throw RuntimeException for invalid token.
      */

@@ -43,6 +43,24 @@ public class UserController {
     }
 
     /**
+     * 用户登录
+     */
+    @PostMapping("/login")
+    public ApiResponse<String> login(@Valid @RequestBody UserLoginDTO dto) {
+        String token = authService.login(dto.getIdentifier(), dto.getPassword());
+        return ApiResponse.success(token, "Login successful");
+    }
+
+    /**
+     * 用户注销
+     */
+    @PostMapping("/logout")
+    public ApiResponse<Void> logout(@RequestHeader("Authorization") String token) {
+        authService.logout(token);
+        return ApiResponse.success(null, "Logout successful");
+    }
+
+    /**
      * 获取当前用户信息
      */
     @GetMapping("/me")
