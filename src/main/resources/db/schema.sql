@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS `chats` (
   `creator_id` VARCHAR(64) NOT NULL,
   `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
   `last_message_id` VARCHAR(128) DEFAULT '',
+  `priority` SMALLINT DEFAULT 0,
   PRIMARY KEY (`chat_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -76,8 +77,6 @@ CREATE TABLE IF NOT EXISTS `friendships` (
   `status` VARCHAR(32) DEFAULT 'PENDING',
   `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
   `alias` VARCHAR(255) DEFAULT NULL,
-  `is_starred` TINYINT(1) DEFAULT 0,
-  `is_muted` TINYINT(1) DEFAULT 0,
   PRIMARY KEY (`id`),
   UNIQUE KEY `ux_user_friend` (`user_id`, `friend_id`),
   INDEX `idx_user_id` (`user_id`),

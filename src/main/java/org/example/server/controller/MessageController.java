@@ -1,6 +1,7 @@
 package org.example.server.controller;
 
 import lombok.extern.slf4j.Slf4j;
+import org.example.server.connection.MyWebSocketHandler;
 import org.example.server.domain.Message;
 import org.example.server.dto.common.ApiResponse;
 import org.example.server.dto.common.PageResult;
@@ -21,6 +22,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.io.IOException;
 import java.util.List;
 
 @RestController
@@ -32,12 +34,14 @@ public class MessageController {
     private final MessageService messageService;
     private final ChatService chatService;
     private final AuthService authService;
+    private final MyWebSocketHandler wsHandler;
 
     @Autowired
-    public MessageController(MessageService messageService, ChatService chatService, AuthService authService) {
+    public MessageController(MessageService messageService, ChatService chatService, AuthService authService, MyWebSocketHandler wsHandler) {
         this.messageService = messageService;
         this.chatService = chatService;
         this.authService = authService;
+        this.wsHandler = wsHandler;
     }
 
     /**
@@ -60,6 +64,7 @@ public class MessageController {
         }
 
         Message message = messageService.sendMessage(dto);
+        notifyChatMembers(dto.getChatId(), 2); // chat history changed
         return ApiResponse.success(MessageDTO.fromMessage(message), "Successfully sent message");
     }
 
@@ -131,6 +136,7 @@ public class MessageController {
         dto.setChatId(chatId);
 
         messageService.deleteMessage(dto);
+        notifyChatMembers(chatId, 2); // chat history changed
         return ApiResponse.success(null, "Successfully deleted message");
     }
 
@@ -211,5 +217,17 @@ public class MessageController {
                 .toList();
         PageResult<MessageDTO> result = new PageResult<>(messageDTOs, messages.getNumber(), messages.getSize(), messages.getTotalElements(), messages.getTotalPages());
         return ApiResponse.success(result);
+    }
+
+    private void notifyChatMembers(String chatId, int code) {
+        try {
+            chatService.getChatMembers(chatId).forEach(m -> {
+                try {
+                    wsHandler.sendCodeToUser(m.getUserId(), code);
+                } catch (IOException ignored) {
+                }
+            });
+        } catch (Exception ignored) {
+        }
     }
 }

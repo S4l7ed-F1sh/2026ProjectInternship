@@ -19,6 +19,4 @@ public class FriendUpdateDTO {
     private String alias;
     private String category;
     private Map<String, String> tags; // 好友标签
-    private boolean isStarred;
-    private boolean isMuted;
 }

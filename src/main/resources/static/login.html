@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>即时通讯系统 - 登录</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#6366f1',
+            secondary: '#8b5cf6'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 login-page">
+<div class="w-full max-w-md relative">
+    <div class="absolute -top-16 left-1/2 -translate-x-1/2 w-24 h-24 bg-white/90 rounded-full logo-wrap border flex items-center justify-center">
+        <img src="/icons/group_name_icon.png" alt="Logo" class="w-20 h-20 object-contain drop-shadow" />
+    </div>
+    <!-- 登录卡片 -->
+    <div class="glass-card rounded-3xl shadow-xl overflow-hidden card-transition mt-8">
+        <!-- 切换选项卡 -->
+        <div class="flex border-b bg-gradient-to-r from-white/60 via-white to-white/60">
+            <button type="button" id="login-tab" class="tab-btn flex-1 py-4 px-6 text-center font-medium tab-active border-b-2">
+                <i class="fas fa-sign-in-alt mr-2"></i>登录
+            </button>
+            <button type="button" id="register-tab" class="tab-btn flex-1 py-4 px-6 text-center font-medium text-gray-500 hover:text-gray-700">
+                <i class="fas fa-user-plus mr-2"></i>注册
+            </button>
+        </div>
+
+        <!-- 表单容器 -->
+        <div class="p-8 card-padding">
+            <!-- 登录表单 -->
+            <form id="login-form" class="space-y-6 fade-switch">
+                <div>
+                    <label for="login-identifier" class="block text-sm font-medium text-gray-700 mb-2">账号</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-user text-gray-400"></i>
+                        </div>
+                        <input type="text" id="login-identifier" class="form-input w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition duration-200" placeholder="请输入用户名、邮箱或手机号" required>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <label for="login-password" class="block text-sm font-medium text-gray-700">密码</label>
+                        <a href="#" class="text-sm text-primary hover:text-secondary">忘记密码？</a>
+                    </div>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-lock text-gray-400"></i>
+                        </div>
+                        <input type="password" id="login-password" class="form-input w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition duration-200" placeholder="请输入密码" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full btn-primary text-white py-3 px-4 rounded-lg font-medium hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition duration-200">登录账户</button>
+            </form>
+
+            <!-- 注册表单 (默认隐藏) -->
+            <form id="register-form" class="space-y-6 hidden fade-switch">
+                <div>
+                    <label for="register-username" class="block text-sm font-medium text-gray-700 mb-2">用户名 *</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-user-tag text-gray-400"></i>
+                        </div>
+                        <input type="text" id="register-username" class="form-input w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition duration-200" placeholder="请输入用户名" required>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="register-password" class="block text-sm font-medium text-gray-700 mb-2">密码 *</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-lock text-gray-400"></i>
+                        </div>
+                        <input type="password" id="register-password" class="form-input w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition duration-200" placeholder="请输入密码" required>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="register-email" class="block text-sm font-medium text-gray-700 mb-2">邮箱 (选填)</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-envelope text-gray-400"></i>
+                        </div>
+                        <input type="email" id="register-email" class="form-input w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition duration-200" placeholder="请输入邮箱地址">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="register-phone" class="block text-sm font-medium text-gray-700 mb-2">手机号 (选填)</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-mobile-alt text-gray-400"></i>
+                        </div>
+                        <input type="tel" id="register-phone" class="form-input w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition duration-200" placeholder="请输入手机号码">
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full btn-primary text-white py-3 px-4 rounded-lg font-medium hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition duration-200">创建账户</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 底部说明 -->
+    <div class="mt-6 text-center text-sm text-gray-500">
+        <p>© 2026 即时通讯系统. 保留所有权利.</p>
+    </div>
+</div>
+
+<!-- JS 留空，改由独立文件实现功能 -->
+<script type="module" src="./js/pages/login.js"></script>
+</body>
+</html>

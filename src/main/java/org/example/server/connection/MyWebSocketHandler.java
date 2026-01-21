@@ -1,13 +1,13 @@
 package org.example.server.connection;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.example.server.domain.Message;
 import org.example.server.dto.chat.ChatMemberDTO;
 import org.example.server.dto.connection.ConnectionRequestDTO;
 import org.example.server.dto.connection.ConnectionResponseDTO;
 import org.example.server.dto.message.MessageDTO;
 import org.example.server.service.AuthService;
 import org.example.server.service.ChatService;
-import org.example.server.service.MessageService;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
@@ -15,7 +15,9 @@ import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -28,14 +30,17 @@ public class MyWebSocketHandler extends TextWebSocketHandler {
 
     private final AuthService authService;
     private final ChatService chatService;
-    private final MessageService messageService;
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final Map<String, WebSocketSession> sessions = new ConcurrentHashMap<>();
 
-    public MyWebSocketHandler(AuthService authService, ChatService chatService, MessageService messageService) {
+    private static final int CODE_CHAT_LIST = 1;
+    private static final int CODE_CHAT_HISTORY = 2;
+    private static final int CODE_FRIEND_LIST = 3;
+    private static final int CODE_FRIEND_REQUESTS = 4;
+
+    public MyWebSocketHandler(AuthService authService, ChatService chatService) {
         this.authService = authService;
         this.chatService = chatService;
-        this.messageService = messageService;
     }
 
     @Override
@@ -80,7 +85,7 @@ public class MyWebSocketHandler extends TextWebSocketHandler {
                 MessageDTO response = MessageDTO.builder()
                         .type(Message.MessageType.TEXT)
                         .content("Received: " + decodedPayload)
-                        .timestamp(System.currentTimeMillis())
+                        .timestamp(LocalDateTime.now())
                         .build();
                 sendMessage(session, response);
             }
@@ -95,7 +100,7 @@ public class MyWebSocketHandler extends TextWebSocketHandler {
                 MessageDTO errorMsg = MessageDTO.builder()
                         .type(Message.MessageType.TEXT)
                         .content("You are not a member of this chat")
-                        .timestamp(System.currentTimeMillis())
+                        .timestamp(LocalDateTime.now())
                         .build();
                 sendToUser(message.getSenderId(), errorMsg);
                 return;
@@ -104,18 +109,11 @@ public class MyWebSocketHandler extends TextWebSocketHandler {
             // 获取聊天成员列表
             List<ChatMemberDTO> members = chatService.getChatMembers(message.getChatId());
 
-            // 转发消息到所有成员（除了发送者）
-            for (ChatMemberDTO member : members) {
-                if (!member.getUserId().equals(message.getSenderId())) {
-                    sendToUser(member.getUserId(), message);
-                }
-            }
-
-            // 确认消息给发送者
+            // 确认消息给发送者（仍可使用文本 ACK）
             MessageDTO ack = MessageDTO.builder()
                     .type(Message.MessageType.TEXT)
                     .content("Message sent")
-                    .timestamp(System.currentTimeMillis())
+                    .timestamp(LocalDateTime.now())
                     .build();
             sendToUser(message.getSenderId(), ack);
 
@@ -152,6 +150,15 @@ public class MyWebSocketHandler extends TextWebSocketHandler {
         WebSocketSession session = sessions.get(userId);
         if (session != null && session.isOpen()) {
             sendMessage(session, message);
+        }
+    }
+
+    // 发送数字指令到特定用户：1=CHAT_LIST,2=CHAT_HISTORY,3=FRIEND_LIST,4=FRIEND_REQUESTS
+    public void sendCodeToUser(String userId, int code) throws IOException {
+        if (code < 1 || code > 4) return; // 防御性检查
+        WebSocketSession session = sessions.get(userId);
+        if (session != null && session.isOpen()) {
+            sendMessage(session, code);
         }
     }
 }

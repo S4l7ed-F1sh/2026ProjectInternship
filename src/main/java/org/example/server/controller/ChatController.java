@@ -1,6 +1,7 @@
 package org.example.server.controller;
 
 import lombok.extern.slf4j.Slf4j;
+import org.example.server.connection.MyWebSocketHandler;
 import org.example.server.domain.Chat;
 import org.example.server.dto.chat.*;
 import org.example.server.dto.common.ApiResponse;
@@ -15,6 +16,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.io.IOException;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -26,11 +28,13 @@ public class ChatController {
 
     private final ChatService chatService;
     private final AuthService authService;
+    private final MyWebSocketHandler wsHandler;
 
     @Autowired
-    public ChatController(ChatService chatService, AuthService authService) {
+    public ChatController(ChatService chatService, AuthService authService, MyWebSocketHandler wsHandler) {
         this.chatService = chatService;
         this.authService = authService;
+        this.wsHandler = wsHandler;
     }
 
     /**
@@ -52,6 +56,7 @@ public class ChatController {
         }
 
         Chat chat = chatService.createPrivateChat(dto);
+        notifyChatMembers(chat.getChatId(), 1); // chat list changed
         return ApiResponse.success(ChatDTO.fromChat(chat), "Successfully created a private chat");
     }
 
@@ -74,6 +79,7 @@ public class ChatController {
         }
 
         Chat chat = chatService.createGroupChat(dto);
+        notifyChatMembers(chat.getChatId(), 1); // chat list changed
         return ApiResponse.success(ChatDTO.fromChat(chat), "Successfully created a group chat");
     }
 
@@ -145,6 +151,7 @@ public class ChatController {
         }
 
         chatService.addToChat(dto);
+        notifyChatMembers(chatId, 1); // membership changed affects chat list
         return ApiResponse.success(null, "Successfully added member to chat");
     }
 
@@ -168,6 +175,7 @@ public class ChatController {
         dto.setOperatorId(operatorId);
 
         chatService.removeFromChat(dto);
+        notifyChatMembers(chatId, 1); // membership changed affects chat list
         return ApiResponse.success(null, "Successfully removed a member from the chat");
     }
 
@@ -229,6 +237,7 @@ public class ChatController {
         dto.setOperatorId(userId);
 
         chatService.removeFromChat(dto);
+        notifyChatMembers(chatId, 1); // membership changed affects chat list
         return ApiResponse.success(null, "Successfully leaved a chat");
     }
 
@@ -246,6 +255,7 @@ public class ChatController {
         }
 
         chatService.disbandChat(chatId, operatorId);
+        notifyChatMembers(chatId, 1); // chat list changed for all members
         return ApiResponse.success(null, "Successfully deleted a chat");
     }
 
@@ -268,5 +278,17 @@ public class ChatController {
 
         chatService.updateChatSettings(dto);
         return ApiResponse.success(null, "Successfully updated chat settings");
+    }
+
+    private void notifyChatMembers(String chatId, int code) {
+        try {
+            chatService.getChatMembers(chatId).forEach(m -> {
+                try {
+                    wsHandler.sendCodeToUser(m.getUserId(), code);
+                } catch (IOException ignored) {
+                }
+            });
+        } catch (Exception ignored) {
+        }
     }
 }

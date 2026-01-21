@@ -1,6 +1,7 @@
 package org.example.server.controller;
 
 import lombok.extern.slf4j.Slf4j;
+import org.example.server.connection.MyWebSocketHandler;
 import org.example.server.domain.Friendship;
 import org.example.server.dto.common.ApiResponse;
 import org.example.server.dto.friend.*;
@@ -12,6 +13,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.io.IOException;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -23,11 +25,13 @@ public class FriendController {
 
     private final FriendService friendService;
     private final AuthService authService;
+    private final MyWebSocketHandler wsHandler;
 
     @Autowired
-    public FriendController(FriendService friendService, AuthService authService) {
+    public FriendController(FriendService friendService, AuthService authService, MyWebSocketHandler wsHandler) {
         this.friendService = friendService;
         this.authService = authService;
+        this.wsHandler = wsHandler;
     }
 
     /**
@@ -43,6 +47,7 @@ public class FriendController {
         }
 
         Friendship friendship = friendService.sendFriendRequest(dto);
+        notifyUser(dto.getReceiverId(), 4); // friend requests changed
         return ApiResponse.success(FriendshipDTO.fromFriendship(friendship), "Successfully sent friend request");
     }
 
@@ -70,6 +75,8 @@ public class FriendController {
         String userId = authService.validateToken(token);
 
         Friendship friendship = friendService.acceptFriendRequest(friendshipId, userId);
+        notifyUser(friendship.getUserId(), 3); // friend list changed for requester
+        notifyUser(friendship.getFriendId(), 3); // friend list changed for acceptor
         return ApiResponse.success(FriendshipDTO.fromFriendship(friendship), "Successfully accepted friend request");
     }
 
@@ -82,6 +89,7 @@ public class FriendController {
         String userId = authService.validateToken(token);
 
         friendService.rejectFriendRequest(friendshipId, userId);
+        notifyUser(userId, 4); // request list refreshed
         return ApiResponse.success(null, "Successfully rejected friend request");
     }
 
@@ -135,6 +143,8 @@ public class FriendController {
         }
 
         Friendship friendship = friendService.updateFriend(dto);
+        notifyUser(friendship.getUserId(), 3);
+        notifyUser(friendship.getFriendId(), 3);
         return ApiResponse.success(FriendshipDTO.fromFriendship(friendship), "Successfully updated friend");
     }
 
@@ -147,6 +157,8 @@ public class FriendController {
         String userId = authService.validateToken(token);
 
         friendService.deleteFriend(userId, friendId);
+        notifyUser(userId, 3);
+        notifyUser(friendId, 3);
         return ApiResponse.success(null, "Successfully deleted friend");
     }
 
@@ -159,6 +171,8 @@ public class FriendController {
         String userId = authService.validateToken(token);
 
         Friendship friendship = friendService.blockUser(userId, targetId);
+        notifyUser(userId, 3);
+        notifyUser(targetId, 3);
         return ApiResponse.success(FriendshipDTO.fromFriendship(friendship), "Successfully blocked user");
     }
 
@@ -171,6 +185,8 @@ public class FriendController {
         String userId = authService.validateToken(token);
 
         friendService.unblockUser(userId, targetId);
+        notifyUser(userId, 3);
+        notifyUser(targetId, 3);
         return ApiResponse.success(null, "Successfully unblocked user");
     }
 
@@ -204,5 +220,12 @@ public class FriendController {
 
         boolean isFriend = friendService.isFriend(userId, friendId);
         return ApiResponse.success(isFriend);
+    }
+
+    private void notifyUser(String userId, int code) {
+        try {
+            wsHandler.sendCodeToUser(userId, code);
+        } catch (IOException ignored) {
+        }
     }
 }

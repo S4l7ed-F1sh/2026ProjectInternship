@@ -51,14 +51,6 @@ public class User {
     public Set<String> getFriendIds() { return Collections.unmodifiableSet(friendIds); }
     public Set<String> getChatIds() { return Collections.unmodifiableSet(chatIds); }
 
-    public boolean addFriendId(String friendId) { return this.friendIds.add(friendId); }
-    public boolean removeFriendId(String friendId) { return this.friendIds.remove(friendId); }
-    public void clearFriendIds() { this.friendIds.clear(); }
-
-    public boolean addChatId(String chatId) { return this.chatIds.add(chatId); }
-    public boolean removeChatId(String chatId) { return this.chatIds.remove(chatId); }
-    public void clearChatIds() { this.chatIds.clear(); }
-
     public static class Builder {
         private String userId = "";
         private String userName = "";

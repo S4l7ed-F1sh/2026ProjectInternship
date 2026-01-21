@@ -16,8 +16,6 @@ public class Friendship {
     private FriendshipStatus status;
     private LocalDateTime createdAt;
     private String alias;
-    private boolean isStarred;
-    private boolean isMuted;
 
     public enum FriendshipStatus {
         PENDING,

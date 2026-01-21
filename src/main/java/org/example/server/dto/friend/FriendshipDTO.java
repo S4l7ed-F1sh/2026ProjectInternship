@@ -17,8 +17,6 @@ public class FriendshipDTO {
     private String category; // 好友分组
     private LocalDateTime createdAt;
     private String greeting;
-    private boolean isStarred;
-    private boolean isMuted;
 
     // 好友的详细信息
     private UserDTO friendInfo;
@@ -32,8 +30,6 @@ public class FriendshipDTO {
         this.category = "";
         this.createdAt = null;
         this.greeting = "";
-        this.isStarred = false;
-        this.isMuted = false;
     }
 
     public static FriendshipDTO fromFriendship(Friendship friendship) {
@@ -44,8 +40,6 @@ public class FriendshipDTO {
         dto.setStatus(friendship.getStatus());
         dto.setAlias(friendship.getAlias());
         dto.setCreatedAt(friendship.getCreatedAt());
-        dto.setStarred(friendship.isStarred());
-        dto.setMuted(friendship.isMuted());
         return dto;
     }
 }

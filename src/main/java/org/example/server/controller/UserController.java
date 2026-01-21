@@ -1,6 +1,7 @@
 package org.example.server.controller;
 
 import lombok.extern.slf4j.Slf4j;
+import org.example.server.connection.MyWebSocketHandler;
 import org.example.server.domain.User;
 import org.example.server.dto.common.ApiResponse;
 import org.example.server.dto.common.PageResult;
@@ -15,6 +16,8 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.io.IOException;
+import java.util.Collections;
 import java.util.List;
 
 @RestController
@@ -25,11 +28,13 @@ public class UserController {
 
     private final UserService userService;
     private final AuthService authService;
+    private final MyWebSocketHandler wsHandler;
 
     @Autowired
-    public UserController(UserService userService, AuthService authService) {
+    public UserController(UserService userService, AuthService authService, MyWebSocketHandler wsHandler) {
         this.userService = userService;
         this.authService = authService;
+        this.wsHandler = wsHandler;
     }
 
     /**
@@ -93,6 +98,7 @@ public class UserController {
         }
 
         User user = userService.updateProfile(userId, dto);
+        notifyFriends(userId, 3); // friends may refresh list/profile
         return ApiResponse.success(UserDTO.fromUser(user), "Successfully updated profile");
     }
 
@@ -110,6 +116,7 @@ public class UserController {
         }
 
         userService.updateStatus(userId, dto);
+        notifyFriends(userId, 3);
         return ApiResponse.success(null, "Successfully updated status");
     }
 
@@ -127,6 +134,7 @@ public class UserController {
         }
 
         userService.updatePassword(userId, dto);
+        // 密码更新通常无需通知好友，不推送
         return ApiResponse.success(null, "Successfully updated password");
     }
 
@@ -164,5 +172,18 @@ public class UserController {
     public ApiResponse<Boolean> existsById(@PathVariable String userId) {
         boolean exists = userService.existsById(userId);
         return ApiResponse.success(exists);
+    }
+
+    private void notifyFriends(String userId, int code) {
+        try {
+            List<String> friendIds = userService.getFriendIds(userId);
+            for (String fid : friendIds) {
+                try {
+                    wsHandler.sendCodeToUser(fid, code);
+                } catch (IOException ignored) {
+                }
+            }
+        } catch (Exception ignored) {
+        }
     }
 }

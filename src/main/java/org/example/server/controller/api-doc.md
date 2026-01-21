@@ -1,0 +1,195 @@
+# API 文档（基于 `org.example.server.controller`）
+
+> 说明：所有受保护接口均要求在 Header 中携带 `Authorization: <token>`。返回统一使用 `ApiResponse<T>` 包装，`success` 时 data 为对应 DTO，`error` 时包含错误信息。
+
+## ChatController (`/api/v1/chats`)
+- **POST `/private`** 创建私聊
+  - 请求体：`PrivateChatCreateDTO { creatorId, targetUserId, title? }`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<ChatDTO>`
+- **POST `/group`** 创建群聊
+  - 请求体：`GroupChatCreateDTO { creatorId, name, memberIds[] }`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<ChatDTO>`
+- **GET ``/** 获取当前用户的聊天列表
+  - Header：`Authorization`
+  - 返回：`ApiResponse<List<ChatDTO>>`
+- **GET `/{chatId}`** 获取聊天详情
+  - Path：`chatId`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<ChatDTO>`
+- **PUT `/{chatId}`** 更新聊天信息
+  - Path：`chatId`
+  - 请求体：`ChatUpdateDTO { chatId, operatorId, name?, avatar?, description? }`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<ChatDTO>`
+- **POST `/{chatId}/members`** 添加成员
+  - Path：`chatId`
+  - 请求体：`ChatMemberUpdateDTO { chatId, targetUserId, operatorId }`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<Void>`
+- **DELETE `/{chatId}/members/{targetUserId}`** 移除成员
+  - Path：`chatId`, `targetUserId`
+  - Query：`operatorId`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<Void>`
+- **PUT `/{chatId}/members/{targetUserId}`** 更新成员信息
+  - Path：`chatId`, `targetUserId`
+  - 请求体：`ChatMemberUpdateDTO { chatId, targetUserId, operatorId, role?, remark? }`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<Void>`
+- **GET `/{chatId}/members`** 成员列表
+  - Path：`chatId`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<List<ChatMemberDTO>>`
+- **POST `/{chatId}/leave`** 退出聊天
+  - Path：`chatId`
+  - Query：`userId`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<Void>`
+- **DELETE `/{chatId}`** 解散聊天（群主）
+  - Path：`chatId`
+  - Query：`operatorId`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<Void>`
+- **POST `/{chatId}/update-chat-settings`** 更新群设置
+  - Path：`chatId`
+  - 请求体：`ChatSettingUpdateDTO { chatId, operatorId, settings... }`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<Void>`
+
+## MessageController (`/api/v1/messages`)
+- **POST ``/** 发送消息
+  - 请求体：`MessageSendDTO { chatId, senderId, content, messageType, ... }`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<MessageDTO>`
+- **GET `/chat/{chatId}`** 获取聊天历史
+  - Path：`chatId`
+  - Query：`page`(默认0), `size`(默认50), `before`(ISO时间), `after`(ISO时间)
+  - Header：`Authorization`
+  - 返回：`ApiResponse<PageResult<MessageDTO>>`
+- **POST `/{messageId}/forward`** 转发消息
+  - Path：`messageId`
+  - Query：`targetChatIds` (列表)
+  - Header：`Authorization`
+  - 返回：`ApiResponse<Void>`
+- **DELETE `/{messageId}`** 删除消息
+  - Path：`messageId`
+  - Query：`userId`, `chatId`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<Void>`
+- **POST `/{messageId}/read`** 单条已读
+  - Path：`messageId`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<Void>`
+- **POST `/chat/{chatId}/read`** 聊天全部已读
+  - Path：`chatId`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<Void>`
+- **GET `/unread`** 获取当前用户未读计数
+  - Header：`Authorization`
+  - 返回：`ApiResponse<UnreadCountDTO>`
+- **GET `/chat/{chatId}/unread`** 获取指定聊天未读数
+  - Path：`chatId`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<Integer>`
+- **GET `/search`** 搜索消息
+  - Query：`keyword`, `page`(默认0), `size`(默认50)
+  - Header：`Authorization`
+  - 返回：`ApiResponse<PageResult<MessageDTO>>`
+
+## FriendController (`/api/v1/friends`)
+- **POST `/request`** 发送好友请求
+  - 请求体：`FriendRequestDTO { senderId, receiverId, remark? }`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<FriendshipDTO>`
+- **GET `/requests`** 获取好友请求列表
+  - Query：`status` (枚举 `PENDING/ACCEPTED/REJECTED/BLOCKED`)
+  - Header：`Authorization`
+  - 返回：`ApiResponse<List<FriendshipDTO>>`
+- **POST `/accept/{friendshipId}`** 接受好友请求
+  - Path：`friendshipId`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<FriendshipDTO>`
+- **POST `/reject/{friendshipId}`** 拒绝好友请求
+  - Path：`friendshipId`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<Void>`
+- **GET ``/** 获取好友列表
+  - Query：`FriendQueryDTO { userId, status?, keyword? }`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<List<FriendshipDTO>>`
+- **GET `/relationship`** 获取双方关系
+  - Query：`userId`, `friendId`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<FriendshipDTO>`
+- **PUT `/{friendId}`** 更新好友信息
+  - Path：`friendId`
+  - 请求体：`FriendUpdateDTO { userId, friendId, remark?, status? }`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<FriendshipDTO>`
+- **DELETE `/{friendId}`** 删除好友
+  - Path：`friendId`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<Void>`
+- **POST `/block/{targetId}`** 拉黑
+  - Path：`targetId`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<FriendshipDTO>`
+- **POST `/unblock/{targetId}`** 取消拉黑
+  - Path：`targetId`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<Void>`
+- **GET `/search`** 搜索好友
+  - Query：`keyword`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<List<FriendshipDTO>>`
+- **GET `/is-friend`** 判断是否好友
+  - Query：`userId`, `friendId`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<Boolean>`
+
+## UserController (`/api/v1/users`)
+- **POST `/register`** 注册
+  - 请求体：`UserRegistrationDTO { username, password, email?, phone? }`
+  - 返回：`ApiResponse<UserDTO>`
+- **POST `/login`** 登录
+  - 请求体：`UserLoginDTO { identifier, password }`
+  - 返回：`ApiResponse<String>` (token)
+- **POST `/logout`** 注销
+  - Header：`Authorization`
+  - 返回：`ApiResponse<Void>`
+- **GET `/me`** 获取当前用户信息
+  - Header：`Authorization`
+  - 返回：`ApiResponse<UserDTO>`
+- **GET `/{userId}`** 获取用户详情
+  - Path：`userId`
+  - 返回：`ApiResponse<UserDTO>`
+- **PUT `/{userId}/profile`** 更新资料
+  - Path：`userId`
+  - 请求体：`UserProfileUpdateDTO { nickname?, avatar?, bio?, ... }`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<UserDTO>`
+- **PUT `/{userId}/status`** 更新状态
+  - Path：`userId`
+  - 请求体：`UserStatusUpdateDTO { status }`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<Void>`
+- **PUT `/{userId}/password`** 修改密码
+  - Path：`userId`
+  - 请求体：`PasswordUpdateDTO { oldPassword, newPassword }`
+  - Header：`Authorization`
+  - 返回：`ApiResponse<Void>`
+- **GET `/search`** 搜索用户
+  - Query：`keyword`, `page`(默认0), `size`(默认20)
+  - 返回：`ApiResponse<PageResult<UserDTO>>`
+- **GET `/batch`** 批量获取
+  - Query：`userIds` (列表)
+  - 返回：`ApiResponse<List<UserDTO>>`
+- **GET `/{userId}/exists`** 判断用户是否存在
+  - Path：`userId`
+  - 返回：`ApiResponse<Boolean>`
+
+---
+
+如需补充字段含义，请参考对应 DTO / Domain 类定义。所有接口均可能抛出认证、校验或业务异常，返回统一错误结构。

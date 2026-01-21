@@ -33,12 +33,14 @@ public class Chat {
         private final int maximumAdmins;
         private final boolean muteNotifications;
         private final boolean allowAddMembers;
+        private final short priority; // -1 lowest, 0 normal, 1 highest in list
 
-        private ChatSettings(int maximumMembers, int maximumAdmins, boolean muteNotifications, boolean allowAddMembers) {
+        private ChatSettings(int maximumMembers, int maximumAdmins, boolean muteNotifications, boolean allowAddMembers, short priority) {
             this.maximumMembers = maximumMembers;
             this.maximumAdmins = maximumAdmins;
             this.muteNotifications = muteNotifications;
             this.allowAddMembers = allowAddMembers;
+            this.priority = priority;
         }
 
         public static class Builder {
@@ -46,6 +48,7 @@ public class Chat {
             private int maximumAdmins = 2;
             private boolean muteNotifications = false;
             private boolean allowAddMembers = true;
+            private short priority = 0;
 
             public Builder() { }
 
@@ -53,9 +56,10 @@ public class Chat {
             public Builder withMaximumAdmins(int maximumAdmins) { this.maximumAdmins = maximumAdmins; return this; }
             public Builder withMuteNotifications(boolean muteNotifications) { this.muteNotifications = muteNotifications; return this; }
             public Builder withAllowAddMembers(boolean allowAddMembers) { this.allowAddMembers = allowAddMembers; return this; }
+            public Builder withPriority(short priority) { this.priority = priority; return this; }
 
             public ChatSettings build() {
-                return new ChatSettings(maximumMembers, maximumAdmins, muteNotifications, allowAddMembers);
+                return new ChatSettings(maximumMembers, maximumAdmins, muteNotifications, allowAddMembers, priority);
             }
         }
 

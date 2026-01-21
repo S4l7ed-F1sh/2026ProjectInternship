@@ -24,6 +24,7 @@ public class ChatDTO {
     private int memberCount;
     private int unreadCount;
     private Chat.ChatSettings settings;
+    private short priority;
     private List<ChatMemberDTO> members;
 
     public static ChatDTO fromChat(Chat chat) {
@@ -37,6 +38,7 @@ public class ChatDTO {
         dto.setLastMessageId(chat.getLastMessageId());
         dto.setSettings(chat.getSettings());
         dto.setMemberCount(chat.getMemberIds() != null ? chat.getMemberIds().size() : 0);
+        dto.setPriority(chat.getSettings() != null ? chat.getSettings().getPriority() : 0);
         return dto;
     }
 }

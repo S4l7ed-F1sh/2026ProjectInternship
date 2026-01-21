@@ -71,4 +71,9 @@ public interface UserService {
      * 检查用户是否存在
      */
     boolean existsById(String userId);
+
+    /**
+     * 获取用户的好友ID列表
+     */
+    List<String> getFriendIds(String userId);
 }

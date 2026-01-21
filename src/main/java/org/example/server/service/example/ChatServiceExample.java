@@ -1,0 +1,68 @@
+package org.example.server.service.example;
+
+import org.example.server.domain.Chat;
+import org.example.server.dto.chat.*;
+
+import java.util.List;
+
+public class ChatServiceExample implements org.example.server.service.ChatService {
+    @Override
+    public Chat createPrivateChat(PrivateChatCreateDTO dto) {
+        return null;
+    }
+
+    @Override
+    public Chat createGroupChat(GroupChatCreateDTO dto) {
+        return null;
+    }
+
+    @Override
+    public List<Chat> getUserChats(String userId) {
+        return List.of();
+    }
+
+    @Override
+    public Chat getChatById(String chatId) {
+        return null;
+    }
+
+    @Override
+    public Chat updateChat(ChatUpdateDTO dto) {
+        return null;
+    }
+
+    @Override
+    public void addToChat(ChatMemberUpdateDTO dto) {
+
+    }
+
+    @Override
+    public void removeFromChat(ChatMemberUpdateDTO dto) {
+
+    }
+
+    @Override
+    public void updateMember(ChatMemberUpdateDTO dto) {
+
+    }
+
+    @Override
+    public List<ChatMemberDTO> getChatMembers(String chatId) {
+        return List.of();
+    }
+
+    @Override
+    public void disbandChat(String chatId, String operatorId) {
+
+    }
+
+    @Override
+    public void updateChatSettings(ChatSettingUpdateDTO dto) {
+
+    }
+
+    @Override
+    public boolean isMember(String ChatId, String userId) {
+        return false;
+    }
+}
